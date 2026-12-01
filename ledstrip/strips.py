@@ -303,6 +303,9 @@ class StripManager:
                 self._remember(addr, True)
                 self._queues[addr] = asyncio.Queue()
                 self._wake[addr] = asyncio.Event()
+                # Лента помнит яркость от телефонного приложения, а окно показывает 100%: выравниваем сразу.
+                self._queues[addr].put_nowait(Cmd.brightness(100))
+                self._wake[addr].set()
                 self.links[addr] = READY
                 self._set_status(f"Подключено лент: {self.ready_count}")
                 writer = self.loop.create_task(self._writer(addr, client, char))
