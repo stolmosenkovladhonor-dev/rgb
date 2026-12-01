@@ -1,0 +1,31 @@
+name: Build Windows exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller pytest
+      - name: Run tests
+        run: python -m pytest tests -q
+      - name: Build exe
+        run: >
+          python -m PyInstaller --noconfirm --clean --windowed --name LEDStrip
+          --icon assets/icon.ico --add-data "assets;assets"
+          --collect-submodules bleak --collect-submodules winrt --collect-all soundcard
+          --hidden-import mss.windows main.py
+      - name: Zip
+        run: Compress-Archive -Path dist/LEDStrip -DestinationPath LEDStrip-Windows-exe.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LEDStrip-Windows-exe
+          path: LEDStrip-Windows-exe.zip
